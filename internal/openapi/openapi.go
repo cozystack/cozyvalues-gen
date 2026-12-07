@@ -976,7 +976,11 @@ func (g *gen) goType(n *Node) string {
 	return g.resolve(raw)
 }
 
-func quoteEnums(vals []string) string {
+func formatEnums(vals []string, baseType string) string {
+	switch strings.TrimPrefix(strings.TrimSpace(baseType), "*") {
+	case "int", "int32", "int64", "float32", "float64", "bool":
+		return strings.Join(vals, ";")
+	}
 	quoted := make([]string, len(vals))
 	for i, v := range vals {
 		quoted[i] = fmt.Sprintf("%q", v)
@@ -1004,7 +1008,7 @@ func (g *gen) writeEnum(n *Node) {
 		baseType = "string"
 	}
 
-	g.buf.WriteString(fmt.Sprintf("// +kubebuilder:validation:Enum=%s\n", quoteEnums(n.Enums)))
+	fmt.Fprintf(&g.buf, "// +kubebuilder:validation:Enum=%s\n", formatEnums(n.Enums, baseType))
 	g.buf.WriteString(fmt.Sprintf("type %s %s\n\n", name, baseType))
 }
 
@@ -1075,7 +1079,7 @@ func (g *gen) emitField(c *Node) {
 	}
 
 	if len(c.Enums) > 0 {
-		g.buf.WriteString("    // +kubebuilder:validation:Enum=" + quoteEnums(c.Enums) + "\n")
+		g.buf.WriteString("    // +kubebuilder:validation:Enum=" + formatEnums(c.Enums, c.TypeExpr) + "\n")
 	}
 
 	// Emit default value if it was explicitly set (even if empty string)

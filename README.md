@@ -112,6 +112,8 @@ Defines an enumeration type:
 size: "medium"
 ```
 
+Numeric and boolean enums keep their scalar types in generated schemas. For example, `@enum {int}` with `@value 1` and `@value 3` produces `enum: [1, 3]`, not strings.
+
 ### Special Syntax
 
 - **Optional fields**: `[fieldName]` adds `omitempty` to JSON tag
